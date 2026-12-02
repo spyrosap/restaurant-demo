@@ -17,6 +17,6 @@ npm run dev
 
 ## Tech Stack
 
-- React 18
+- React 19
 - Vite
 - GitHub Actions (Claude PR review)

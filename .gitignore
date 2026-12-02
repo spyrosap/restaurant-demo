@@ -27,3 +27,6 @@ dist-ssr
 bugs.md
 .vercel
 .env*
+
+# Playwright MCP snapshots
+.playwright-mcp/
