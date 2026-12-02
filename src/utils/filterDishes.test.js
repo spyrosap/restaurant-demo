@@ -9,7 +9,10 @@ test("All returns every dish", () => {
 
 test("a category returns only its dishes", () => {
   const desserts = filterDishes(dishes, "Desserts");
-  assert.deepEqual(desserts.map((d) => d.name), ["Chocolate Lava Cake", "Crème Brûlée", "Tiramisu"]);
+  const expected = dishes.filter((d) => d.category === "Desserts").length;
+  assert.ok(desserts.length > 0);
+  assert.equal(desserts.length, expected);
+  assert.ok(desserts.every((d) => d.category === "Desserts"));
 });
 
 test("each category is a subset with no overlap", () => {
