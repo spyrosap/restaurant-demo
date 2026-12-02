@@ -5,6 +5,16 @@ function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
+function isExpiryValid(expiry) {
+  if (!/^\d{2}\/\d{2}$/.test(expiry)) return false;
+  const month = Number(expiry.slice(0, 2));
+  const year = 2000 + Number(expiry.slice(3));
+  if (month < 1 || month > 12) return false;
+  const now = new Date();
+  // A card is valid through the last day of its expiry month.
+  return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
+}
+
 export default function PaymentModal({ cart, onClose, onSuccess }) {
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const tax = subtotal * TAX_RATE;
@@ -41,7 +51,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
   const canPay =
     form.name.trim() &&
     form.number.replace(/\s/g, "").length === 16 &&
-    form.expiry.length === 5 &&
+    isExpiryValid(form.expiry) &&
     form.cvv.length >= 3;
 
   const formattedTime = orderTime.toLocaleString("en-GB", {

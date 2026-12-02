@@ -42,3 +42,26 @@ describe("Fermeture après paiement réussi", () => {
     expect(onSuccess).not.toHaveBeenCalled();
   });
 });
+
+describe("Validation de la date d'expiration", () => {
+  it.each(["99/99", "00/30", "13/30", "01/20"])("refuse %s", (expiry) => {
+    render(<PaymentModal cart={cart} onClose={() => {}} onSuccess={() => {}} />);
+    fillCard(expiry);
+    expect(payButton().disabled).toBe(true);
+  });
+
+  it("accepte une date valide dans le futur", () => {
+    render(<PaymentModal cart={cart} onClose={() => {}} onSuccess={() => {}} />);
+    fillCard("12/99");
+    expect(payButton().disabled).toBe(false);
+  });
+
+  it("accepte le mois en cours", () => {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yy = String(now.getFullYear()).slice(-2);
+    render(<PaymentModal cart={cart} onClose={() => {}} onSuccess={() => {}} />);
+    fillCard(`${mm}/${yy}`);
+    expect(payButton().disabled).toBe(false);
+  });
+});
