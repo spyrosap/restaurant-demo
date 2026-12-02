@@ -1,12 +1,23 @@
 import { useState, useEffect } from "react";
+import { TAX_RATE } from "../constants";
 
 function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
+function isExpiryValid(expiry) {
+  if (!/^\d{2}\/\d{2}$/.test(expiry)) return false;
+  const month = Number(expiry.slice(0, 2));
+  const year = 2000 + Number(expiry.slice(3));
+  if (month < 1 || month > 12) return false;
+  const now = new Date();
+  // A card is valid through the last day of its expiry month.
+  return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
+}
+
 export default function PaymentModal({ cart, onClose, onSuccess }) {
-  const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
-  const tax = subtotal * 0.2;
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const tax = subtotal * TAX_RATE;
   const total = subtotal + tax;
 
   const [step, setStep] = useState("summary");
@@ -21,7 +32,8 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
   }, [step]);
 
   function handleOverlayClick() {
-    if (step !== "processing") onClose();
+    if (step === "success") onSuccess();
+    else if (step !== "processing") onClose();
   }
 
   function handleNumberChange(e) {
@@ -39,7 +51,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
   const canPay =
     form.name.trim() &&
     form.number.replace(/\s/g, "").length === 16 &&
-    form.expiry.length === 5 &&
+    isExpiryValid(form.expiry) &&
     form.cvv.length >= 3;
 
   const formattedTime = orderTime.toLocaleString("en-GB", {
@@ -72,7 +84,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
                 <span>Subtotal</span><span>€{subtotal.toFixed(2)}</span>
               </div>
               <div className="modal-totals-row">
-                <span>Tax (20%)</span><span>€{tax.toFixed(2)}</span>
+                <span>Tax ({TAX_RATE * 100}%)</span><span>€{tax.toFixed(2)}</span>
               </div>
               <div className="modal-totals-row modal-totals-total">
                 <span>Total</span><span>€{total.toFixed(2)}</span>
