@@ -3,6 +3,9 @@ export const deliveryInfo = {
   etaMax: 35, // average delivery estimate, in minutes
 };
 
+// Single source of truth for the tax rate used by the cart and the payment summary.
+export const TAX_RATE = 0.1;
+
 export const dishes = [
   { id: 1, name: "Bruschetta", description: "Toasted bread with tomatoes, garlic and fresh basil", price: 6.5, category: "Starters", emoji: "🍞" },
   { id: 2, name: "Soup of the Day", description: "Ask your waiter for today's homemade soup", price: 5.0, category: "Starters", emoji: "🍲" },
