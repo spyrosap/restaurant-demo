@@ -4,6 +4,7 @@ import Menu from "./components/Menu";
 import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
 import Album from "./components/Album";
+import Snowfall from "./components/Snowfall";
 import { loadCollection, saveCollection, addCards, uniqueCount } from "./utils/collection";
 import { mascots } from "./data/mascots";
 import { addToCart as addItem, cartItemCount } from "./utils/cartQuantity";
@@ -42,6 +43,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <Snowfall />
       <header className="app-header">
         <div style={{display:"flex",alignItems:"center",gap:"12px"}}>
           <img src={`${import.meta.env.BASE_URL}deliveroo-logo.png`} alt="Deliveroo" height="36" />
@@ -53,7 +55,7 @@ export default function App() {
           </span>
         </div>
         <button type="button" className="album-btn" onClick={() => setShowAlbum(true)}>
-          🎴 Album {uniqueCount(collection)}/{mascots.length}
+          🎄 Album {uniqueCount(collection)}/{mascots.length}
         </button>
         <button
           type="button"

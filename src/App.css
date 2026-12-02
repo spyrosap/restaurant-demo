@@ -783,3 +783,60 @@ body {
   .booster-slot--revealed { animation: none; }
   .booster-slot--back:hover { transform: none; }
 }
+
+/* ---------- Christmas theme ---------- */
+.app-header {
+  border-bottom: 3px solid transparent;
+  border-image: repeating-linear-gradient(135deg, #c8102e 0 14px, #fff 14px 20px, #0b6e3a 20px 34px, #fff 34px 40px) 1;
+}
+.album-btn { border-color: #c8102e; color: #c8102e; }
+.album-btn:hover { background: #c8102e; color: #fff; }
+.album-progress { color: #c8102e; }
+.mascot-count { color: #c8102e; }
+.mascot-badge { background: #c8102e; }
+
+.mascot-card {
+  background-image: radial-gradient(circle at 12% 18%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+                    radial-gradient(circle at 82% 30%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+                    radial-gradient(circle at 60% 85%, rgba(255,255,255,.9) 0 2px, transparent 3px);
+}
+.mascot-card--common { border-color: #0b6e3a; background-color: #f1faf4; }
+.mascot-card--rare { border-color: #c8102e; background: linear-gradient(180deg, #fff, #ffe9ec); }
+.mascot-card--legendary {
+  border-color: #d4a017;
+  background: linear-gradient(135deg, #fff8e1, #ffe49a 55%, #fff3c4);
+  box-shadow: 0 0 16px rgba(212, 160, 23, 0.7);
+  animation: gold-shimmer 2.4s ease-in-out infinite;
+}
+@keyframes gold-shimmer {
+  50% { box-shadow: 0 0 26px rgba(212, 160, 23, 0.95); }
+}
+.mascot-card--locked { background-image: none; background-color: #f2f2f2; border-color: #cfcfcf; animation: none; }
+
+.booster-slot--back {
+  border: 2px solid #c8102e;
+  background: repeating-linear-gradient(135deg, #c8102e 0 12px, #a60d26 12px 24px);
+  color: #fff;
+}
+.booster-slot--back::after { content: ""; }
+.booster-teaser { color: #0b6e3a; font-weight: 600; }
+
+.modal.album, .modal:has(.booster) { border-top: 6px solid #c8102e; }
+.modal:has(.booster) .success-title,
+.album .modal-title { color: #0b6e3a; }
+
+.snowfall { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.snowflake {
+  position: absolute;
+  top: -10%;
+  color: #fff;
+  text-shadow: 0 0 4px rgba(0, 120, 140, 0.6);
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  to { transform: translateY(115vh) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+  .mascot-card--legendary { animation: none; }
+}

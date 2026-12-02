@@ -8,7 +8,7 @@ export default function BoosterPack({ cards, onDone }) {
 
   return (
     <div className="booster">
-      <h2 className="success-title">Ton booster</h2>
+      <h2 className="success-title">Ton booster de Noël 🎅</h2>
       <p className="booster-hint">
         {allRevealed ? `${cards.length} cartes ajoutées à ton album !` : "Clique sur une carte pour la retourner"}
       </p>
@@ -27,7 +27,7 @@ export default function BoosterPack({ cards, onDone }) {
               aria-label={`Retourner la carte ${i + 1}`}
               onClick={() => setRevealed(Math.max(revealed, i + 1))}
             >
-              🎴
+              🎁
             </button>
           )
         )}

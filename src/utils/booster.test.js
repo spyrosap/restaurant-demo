@@ -47,11 +47,15 @@ test("drawCard only returns known mascots", () => {
 });
 
 test("addCards counts duplicates without mutating the input", () => {
-  const base = { speedy: 1 };
+  const base = { elf: 1 };
   const next = addCards(base, [mascots[0], mascots[0], mascots[1]]);
-  assert.deepEqual(base, { speedy: 1 });
-  assert.deepEqual(next, { speedy: 3, pedal: 1 });
+  assert.deepEqual(base, { elf: 1 });
+  assert.deepEqual(next, { elf: 3, snowman: 1 });
   assert.equal(uniqueCount(next), 2);
+});
+
+test("uniqueCount ignores ids from a previous theme", () => {
+  assert.equal(uniqueCount({ speedy: 3, elf: 1, santa: 2 }), 2);
 });
 
 test("loadCollection tolerates corrupted or invalid storage", () => {
@@ -63,6 +67,6 @@ test("loadCollection tolerates corrupted or invalid storage", () => {
 
 test("saveCollection then loadCollection round-trips", () => {
   const storage = fakeStorage(null);
-  saveCollection({ speedy: 2 }, storage);
-  assert.deepEqual(loadCollection(storage), { speedy: 2 });
+  saveCollection({ elf: 2 }, storage);
+  assert.deepEqual(loadCollection(storage), { elf: 2 });
 });

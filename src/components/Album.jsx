@@ -16,7 +16,7 @@ export default function Album({ collection, onClose }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal album" role="dialog" aria-modal="true" aria-label="Album" onClick={(e) => e.stopPropagation()}>
         <div className="album-header">
-          <h2 className="modal-title">Mon album</h2>
+          <h2 className="modal-title">Mon album de Noël</h2>
           <span className="album-progress">{owned}/{mascots.length}</span>
         </div>
         <div className="album-grid">

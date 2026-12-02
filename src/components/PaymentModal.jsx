@@ -207,12 +207,12 @@ export default function PaymentModal({ cart, collection, onCollect, onClose, onS
             </div>
             {boosterCount > 0 && !drawn && (
               <button className="modal-btn-primary modal-btn-full booster-open-btn" onClick={openBooster}>
-                🎴 Ouvrir mon booster ({boosterCount} cartes)
+                🎁 Ouvrir mon booster de Noël ({boosterCount} cartes)
               </button>
             )}
             {boosterCount === 0 && (
               <p className="booster-teaser">
-                Encore €{eurosToNextTier(total).toFixed(2)} de commande pour gagner un booster !
+                Encore €{eurosToNextTier(total).toFixed(2)} de commande pour gagner un booster de Noël !
               </p>
             )}
             <button className="modal-btn-primary modal-btn-full" onClick={onSuccess}>

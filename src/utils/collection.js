@@ -1,3 +1,5 @@
+import { mascots } from "../data/mascots.js";
+
 const STORAGE_KEY = "roofood.mascotCollection";
 
 function getStorage() {
@@ -38,6 +40,7 @@ export function addCards(collection, cards) {
   return next;
 }
 
-export function uniqueCount(collection) {
-  return Object.keys(collection).length;
+/** Distinct mascots owned. Ids no longer in the pool (older themes) are ignored. */
+export function uniqueCount(collection, pool = mascots) {
+  return pool.filter((m) => collection[m.id] > 0).length;
 }
