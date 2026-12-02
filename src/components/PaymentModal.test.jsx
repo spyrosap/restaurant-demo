@@ -117,7 +117,7 @@ describe("PaymentModal – processing and success", () => {
     act(() => vi.advanceTimersByTime(2000));
 
     expect(screen.getByText("Payment Successful!")).toBeInTheDocument();
-    expect(screen.getByText(/Order DL-\d{5}/)).toBeInTheDocument();
+    expect(screen.getByText(/Order RF-\d{5}/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Start New Order"));
     expect(onSuccess).toHaveBeenCalledTimes(1);
