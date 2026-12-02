@@ -680,3 +680,106 @@ body {
   color: #9aaba0;
   margin-bottom: 8px;
 }
+
+/* ---------- Mascot cards & boosters ---------- */
+.album-btn {
+  margin-left: auto;
+  margin-right: 16px;
+  padding: 8px 14px;
+  border: 1.5px solid #00c1b2;
+  border-radius: 999px;
+  background: #fff;
+  color: #008f84;
+  font-weight: 700;
+  cursor: pointer;
+}
+.album-btn:hover { background: #00c1b2; color: #fff; }
+
+.mascot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border: 2px solid #d9d4cd;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+  min-height: 170px;
+}
+.mascot-card--common { border-color: #b8c2bd; }
+.mascot-card--rare { border-color: #3b82f6; background: linear-gradient(180deg, #fff, #eaf2ff); }
+.mascot-card--legendary {
+  border-color: #f5a524;
+  background: linear-gradient(135deg, #fff8e1, #ffe49a);
+  box-shadow: 0 0 14px rgba(245, 165, 36, 0.55);
+}
+.mascot-card--locked { opacity: 0.45; filter: grayscale(1); box-shadow: none; }
+.mascot-emoji { font-size: 2.4rem; line-height: 1.1; }
+.mascot-name { font-weight: 800; color: #1a271f; }
+.mascot-rarity { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #5b6660; }
+.mascot-blurb { font-size: 0.75rem; color: #44504a; }
+.mascot-count {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #008f84;
+}
+.mascot-badge {
+  position: absolute;
+  top: -10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #00c1b2;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.booster { width: 100%; }
+.booster-hint { color: #5b6660; margin: 4px 0 18px; }
+.booster-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 12px 4px;
+}
+.booster-slot { min-height: 170px; }
+.booster-slot--back {
+  border: 2px dashed #00c1b2;
+  border-radius: 14px;
+  background: #e6faf8;
+  font-size: 2.6rem;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.booster-slot--back:hover { transform: translateY(-3px) rotate(-2deg); }
+.booster-slot--revealed { animation: card-flip 0.5s ease-out; }
+@keyframes card-flip {
+  from { transform: rotateY(90deg) scale(0.8); opacity: 0; }
+  to { transform: rotateY(0) scale(1); opacity: 1; }
+}
+.booster-open-btn { margin-bottom: 10px; }
+.booster-teaser { color: #5b6660; font-size: 0.9rem; margin: 0 0 10px; }
+
+.album { max-width: 640px; width: 92vw; }
+.album-header { display: flex; justify-content: space-between; align-items: baseline; }
+.album-progress { font-weight: 800; color: #008f84; }
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 12px 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booster-slot--revealed { animation: none; }
+  .booster-slot--back:hover { transform: none; }
+}

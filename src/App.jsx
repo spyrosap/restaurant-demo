@@ -3,6 +3,9 @@ import { dishes, deliveryInfo } from "./data";
 import Menu from "./components/Menu";
 import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
+import Album from "./components/Album";
+import { loadCollection, saveCollection, addCards, uniqueCount } from "./utils/collection";
+import { mascots } from "./data/mascots";
 import { addToCart as addItem, cartItemCount } from "./utils/cartQuantity";
 import "./App.css";
 
@@ -11,6 +14,14 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [showPayment, setShowPayment] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [collection, setCollection] = useState(loadCollection);
+  const [showAlbum, setShowAlbum] = useState(false);
+
+  function collectCards(cards) {
+    const next = addCards(collection, cards);
+    setCollection(next);
+    saveCollection(next);
+  }
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -41,6 +52,9 @@ export default function App() {
             Delivery in {deliveryInfo.etaMin}–{deliveryInfo.etaMax} min
           </span>
         </div>
+        <button type="button" className="album-btn" onClick={() => setShowAlbum(true)}>
+          🎴 Album {uniqueCount(collection)}/{mascots.length}
+        </button>
         <button
           type="button"
           className="cart-badge-wrapper"
@@ -77,10 +91,13 @@ export default function App() {
       {showPayment && (
         <PaymentModal
           cart={cart}
+          collection={collection}
+          onCollect={collectCards}
           onClose={() => setShowPayment(false)}
           onSuccess={() => { setCart([]); setShowPayment(false); }}
         />
       )}
+      {showAlbum && <Album collection={collection} onClose={() => setShowAlbum(false)} />}
     </div>
   );
 }

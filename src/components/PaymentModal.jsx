@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import { cartSubtotal } from "../utils/cartQuantity";
 import { TAX_RATE } from "../data";
+import { boosterCardCount, drawCards, eurosToNextTier } from "../utils/booster";
+import BoosterPack from "./BoosterPack";
 
 function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
-export default function PaymentModal({ cart, onClose, onSuccess }) {
+export default function PaymentModal({ cart, collection, onCollect, onClose, onSuccess }) {
   const subtotal = cartSubtotal(cart);
   const tax = subtotal * TAX_RATE;
   const total = subtotal + tax;
@@ -14,6 +16,9 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
   const [step, setStep] = useState("summary");
   const [orderNumber] = useState(generateOrderNumber);
   const [orderTime] = useState(() => new Date());
+  const [drawn, setDrawn] = useState(null);
+  const [packDone, setPackDone] = useState(false);
+  const boosterCount = boosterCardCount(total);
   const [form, setForm] = useState({ name: "", number: "", expiry: "", cvv: "" });
 
   useEffect(() => {
@@ -36,6 +41,19 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
     const raw = e.target.value.replace(/\D/g, "").slice(0, 4);
     const formatted = raw.length > 2 ? raw.slice(0, 2) + "/" + raw.slice(2) : raw;
     setForm((f) => ({ ...f, expiry: formatted }));
+  }
+
+  function openBooster() {
+    if (drawn) return;
+    const cards = drawCards(boosterCount);
+    const seen = new Set();
+    const flagged = cards.map((mascot) => {
+      const isNew = !collection[mascot.id] && !seen.has(mascot.id);
+      seen.add(mascot.id);
+      return { mascot, isNew };
+    });
+    onCollect(cards);
+    setDrawn(flagged);
   }
 
   const canPay =
@@ -161,7 +179,13 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
           </div>
         )}
 
-        {step === "success" && (
+        {step === "success" && drawn && !packDone && (
+          <div className="modal-step modal-step-centered">
+            <BoosterPack cards={drawn} onDone={() => setPackDone(true)} />
+          </div>
+        )}
+
+        {step === "success" && (!drawn || packDone) && (
           <div className="modal-step modal-step-centered">
             <div className="success-icon">✓</div>
             <h2 className="success-title">Payment Successful!</h2>
@@ -181,6 +205,16 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
                 <span>Total paid</span><span>€{total.toFixed(2)}</span>
               </div>
             </div>
+            {boosterCount > 0 && !drawn && (
+              <button className="modal-btn-primary modal-btn-full booster-open-btn" onClick={openBooster}>
+                🎴 Ouvrir mon booster ({boosterCount} cartes)
+              </button>
+            )}
+            {boosterCount === 0 && (
+              <p className="booster-teaser">
+                Encore €{eurosToNextTier(total).toFixed(2)} de commande pour gagner un booster !
+              </p>
+            )}
             <button className="modal-btn-primary modal-btn-full" onClick={onSuccess}>
               Start New Order
             </button>
