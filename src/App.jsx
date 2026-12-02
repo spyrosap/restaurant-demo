@@ -14,8 +14,9 @@ export default function App() {
     setCart([...cart, { ...dish, quantity: 1 }]);
   }
 
-  function removeFromCart(id) {
-    setCart(cart.filter((item) => item.id === id));
+  // Remove by position: the same dish can be added several times (same id).
+  function removeFromCart(index) {
+    setCart(cart.filter((_, i) => i !== index));
   }
 
   const cartCount = cart.length;
