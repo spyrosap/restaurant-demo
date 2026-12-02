@@ -8,6 +8,6 @@ export default defineConfig({
   base: process.env.VERCEL ? '/' : '/restaurant-demo/',
   test: {
     environment: 'jsdom',
-    setupFiles: './src/test/setup.js',
+    globals: true,
   },
 })
