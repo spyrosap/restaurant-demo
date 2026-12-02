@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { cartSubtotal } from "../utils/cartQuantity";
+import { TAX_RATE } from "../data";
 
 function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
@@ -7,7 +8,7 @@ function generateOrderNumber() {
 
 export default function PaymentModal({ cart, onClose, onSuccess }) {
   const subtotal = cartSubtotal(cart);
-  const tax = subtotal * 0.2;
+  const tax = subtotal * TAX_RATE;
   const total = subtotal + tax;
 
   const [step, setStep] = useState("summary");
@@ -73,7 +74,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
                 <span>Subtotal</span><span>€{subtotal.toFixed(2)}</span>
               </div>
               <div className="modal-totals-row">
-                <span>Tax (20%)</span><span>€{tax.toFixed(2)}</span>
+                <span>Tax ({Math.round(TAX_RATE * 100)}%)</span><span>€{tax.toFixed(2)}</span>
               </div>
               <div className="modal-totals-row modal-totals-total">
                 <span>Total</span><span>€{total.toFixed(2)}</span>
