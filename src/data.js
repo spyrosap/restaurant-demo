@@ -1,3 +1,5 @@
+export const TAX_RATE = 0.1;
+
 export const deliveryInfo = {
   etaMin: 25,
   etaMax: 35, // average delivery estimate, in minutes
