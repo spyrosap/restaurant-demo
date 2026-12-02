@@ -21,7 +21,10 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
   }, [step]);
 
   function handleOverlayClick() {
-    if (step !== "processing") onClose();
+    if (step === "processing") return;
+    // Once paid, closing the modal must also clear the cart (same as "Start New Order").
+    if (step === "success") onSuccess();
+    else onClose();
   }
 
   function handleNumberChange(e) {
