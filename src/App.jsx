@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { dishes, deliveryInfo } from "./data";
 import Menu from "./components/Menu";
 import Cart from "./components/Cart";
@@ -9,6 +9,14 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [showPayment, setShowPayment] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  useEffect(() => {
+    if (!cartOpen) return;
+    const onKeyDown = (e) => { if (e.key === "Escape") setCartOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [cartOpen]);
 
   function addToCart(dish) {
     setCart([...cart, { ...dish, quantity: 1 }]);
@@ -32,10 +40,17 @@ export default function App() {
             Delivery in {deliveryInfo.etaMin}–{deliveryInfo.etaMax} min
           </span>
         </div>
-        <div className="cart-badge-wrapper">
+        <button
+          type="button"
+          className="cart-badge-wrapper"
+          aria-label="Your order"
+          aria-expanded={cartOpen}
+          aria-controls="cart-panel"
+          onClick={() => setCartOpen((open) => !open)}
+        >
           <span className="cart-icon">🛒</span>
           {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
-        </div>
+        </button>
       </header>
 
       <main className="app-main">
@@ -45,8 +60,15 @@ export default function App() {
           onCategoryChange={setSelectedCategory}
           onAddToCart={addToCart}
         />
-        <Cart cart={cart} onRemove={removeFromCart} onCheckout={() => setShowPayment(true)} />
       </main>
+      {cartOpen && <div className="cart-backdrop" onClick={() => setCartOpen(false)} />}
+      <Cart
+        cart={cart}
+        isOpen={cartOpen}
+        onClose={() => setCartOpen(false)}
+        onRemove={removeFromCart}
+        onCheckout={() => { setCartOpen(false); setShowPayment(true); }}
+      />
       {showPayment && (
         <PaymentModal
           cart={cart}
