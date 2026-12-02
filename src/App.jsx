@@ -3,6 +3,7 @@ import { dishes, deliveryInfo } from "./data";
 import Menu from "./components/Menu";
 import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
+import { addToCart as addItem, cartItemCount } from "./utils/cartQuantity";
 import "./App.css";
 
 export default function App() {
@@ -19,14 +20,14 @@ export default function App() {
   }, [cartOpen]);
 
   function addToCart(dish) {
-    setCart([...cart, { ...dish, quantity: 1 }]);
+    setCart(addItem(cart, dish));
   }
 
   function removeFromCart(id) {
     setCart(cart.filter((item) => item.id === id));
   }
 
-  const cartCount = cart.length;
+  const cartCount = cartItemCount(cart);
 
   return (
     <div className="app">

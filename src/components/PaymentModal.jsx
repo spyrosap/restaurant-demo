@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
+import { cartSubtotal } from "../utils/cartQuantity";
 
 function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
 export default function PaymentModal({ cart, onClose, onSuccess }) {
-  const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+  const subtotal = cartSubtotal(cart);
   const tax = subtotal * 0.2;
   const total = subtotal + tax;
 

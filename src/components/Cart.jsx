@@ -1,3 +1,5 @@
+import { cartSubtotal } from "../utils/cartQuantity";
+
 export default function Cart({ cart, isOpen, onClose, onRemove, onCheckout }) {
   const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
 
