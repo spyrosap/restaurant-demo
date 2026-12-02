@@ -5,7 +5,7 @@ import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
 import Album from "./components/Album";
 import Snowfall from "./components/Snowfall";
-import { loadCollection, saveCollection, addCards, uniqueCount } from "./utils/collection";
+import { loadCollection, saveCollection, addCards, removeCard, spareCount, uniqueCount } from "./utils/collection";
 import { mascots } from "./data/mascots";
 import { addToCart as addItem, cartItemCount } from "./utils/cartQuantity";
 import "./App.css";
@@ -18,10 +18,19 @@ export default function App() {
   const [collection, setCollection] = useState(loadCollection);
   const [showAlbum, setShowAlbum] = useState(false);
 
+  const [activeCardId, setActiveCardId] = useState(null);
+
+  // Only a spare copy can be played; the album itself never shrinks.
+  const activeCard = mascots.find((m) => m.id === activeCardId && spareCount(collection, m.id) > 0) ?? null;
+
+  useEffect(() => { saveCollection(collection); }, [collection]);
+
   function collectCards(cards) {
-    const next = addCards(collection, cards);
-    setCollection(next);
-    saveCollection(next);
+    setCollection((current) => addCards(current, cards));
+  }
+
+  function consumeCard(id) {
+    setCollection((current) => removeCard(current, id));
   }
 
   useEffect(() => {
@@ -85,6 +94,9 @@ export default function App() {
       />
       <Cart
         cart={cart}
+        collection={collection}
+        activeCard={activeCard}
+        onSelectCard={setActiveCardId}
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         onRemove={removeFromCart}
@@ -94,9 +106,11 @@ export default function App() {
         <PaymentModal
           cart={cart}
           collection={collection}
+          activeCard={activeCard}
+          onConsumeCard={consumeCard}
           onCollect={collectCards}
           onClose={() => setShowPayment(false)}
-          onSuccess={() => { setCart([]); setShowPayment(false); }}
+          onSuccess={() => { setCart([]); setActiveCardId(null); setShowPayment(false); }}
         />
       )}
       {showAlbum && <Album collection={collection} onClose={() => setShowAlbum(false)} />}

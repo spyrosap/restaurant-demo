@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
-import { cartSubtotal } from "../utils/cartQuantity";
+import { useState, useEffect, useRef } from "react";
 import { TAX_RATE } from "../data";
+import { cartTotals } from "../utils/pricing";
 import { boosterCardCount, drawCards, eurosToNextTier } from "../utils/booster";
 import BoosterPack from "./BoosterPack";
 
@@ -8,10 +8,11 @@ function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
-export default function PaymentModal({ cart, collection, onCollect, onClose, onSuccess }) {
-  const subtotal = cartSubtotal(cart);
-  const tax = subtotal * TAX_RATE;
-  const total = subtotal + tax;
+export default function PaymentModal({ cart, collection, activeCard, onConsumeCard, onCollect, onClose, onSuccess }) {
+  // Frozen at open: the card is spent on payment, which must not change the receipt.
+  const [appliedCard] = useState(() => (activeCard && cartTotals(cart, activeCard).applicable ? activeCard : null));
+  const [{ subtotal, discount, tax, total }] = useState(() => cartTotals(cart, appliedCard));
+  const consumedRef = useRef(false);
 
   const [step, setStep] = useState("summary");
   const [orderNumber] = useState(generateOrderNumber);
@@ -26,6 +27,12 @@ export default function PaymentModal({ cart, collection, onCollect, onClose, onS
     const timer = setTimeout(() => setStep("success"), 2000);
     return () => clearTimeout(timer);
   }, [step]);
+
+  useEffect(() => {
+    if (step !== "success" || !appliedCard || consumedRef.current) return;
+    consumedRef.current = true;
+    onConsumeCard(appliedCard.id);
+  }, [step, appliedCard, onConsumeCard]);
 
   function handleOverlayClick() {
     if (step !== "processing") onClose();
@@ -91,6 +98,11 @@ export default function PaymentModal({ cart, collection, onCollect, onClose, onS
               <div className="modal-totals-row">
                 <span>Subtotal</span><span>€{subtotal.toFixed(2)}</span>
               </div>
+              {discount > 0 && (
+                <div className="modal-totals-row modal-totals-discount">
+                  <span>{appliedCard.emoji} {appliedCard.name}</span><span>-€{discount.toFixed(2)}</span>
+                </div>
+              )}
               <div className="modal-totals-row">
                 <span>Tax ({Math.round(TAX_RATE * 100)}%)</span><span>€{tax.toFixed(2)}</span>
               </div>

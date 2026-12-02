@@ -44,3 +44,14 @@ export function addCards(collection, cards) {
 export function uniqueCount(collection, pool = mascots) {
   return pool.filter((m) => collection[m.id] > 0).length;
 }
+
+/** Copies beyond the first: only these can be spent, so the album never shrinks. */
+export function spareCount(collection, id) {
+  return Math.max((collection[id] ?? 0) - 1, 0);
+}
+
+/** Pure: removes one spare copy. Returns the collection unchanged if none is spare. */
+export function removeCard(collection, id) {
+  if (spareCount(collection, id) === 0) return collection;
+  return { ...collection, [id]: collection[id] - 1 };
+}

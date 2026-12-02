@@ -2,6 +2,19 @@ export const RARITY_WEIGHTS = { common: 70, rare: 25, legendary: 5 };
 
 export const RARITY_LABELS = { common: "Commune", rare: "Rare", legendary: "Légendaire" };
 
+/** Order bonus granted by a spare copy of a card, by rarity. */
+export const POWERS = {
+  common: { type: "percent", value: 5 },
+  rare: { type: "freeDessert" },
+  legendary: { type: "percent", value: 20 },
+};
+
+export function describePower(power) {
+  if (power.type === "percent") return `-${power.value} % sur la commande`;
+  if (power.type === "freeDessert") return "Dessert offert (le moins cher)";
+  return "";
+}
+
 export const mascots = [
   { id: "elf", name: "Lutin Express", emoji: "🧝", rarity: "common", blurb: "Emballe ta commande en 3 secondes chrono." },
   { id: "snowman", name: "Bonhomme de Neige", emoji: "⛄", rarity: "common", blurb: "Livre les glaces. Évite les radiateurs." },

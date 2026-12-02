@@ -840,3 +840,32 @@ body {
   .snowfall { display: none; }
   .mascot-card--legendary { animation: none; }
 }
+
+/* ---------- Card powers ---------- */
+.card-picker { margin: 10px 0; }
+.card-picker-title { font-size: 0.85rem; font-weight: 800; color: #0b6e3a; margin: 0 0 8px; }
+.card-picker-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+.card-picker-empty { font-size: 0.8rem; color: #0b6e3a; background: #f1faf4; border-radius: 10px; padding: 8px 10px; margin: 10px 0; }
+.card-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px solid #0b6e3a;
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.card-option--rare { border-color: #c8102e; }
+.card-option--legendary { border-color: #d4a017; background: #fff8e1; }
+.card-option--selected { box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.35); background: #ffe9ec; }
+.card-option:disabled { opacity: 0.5; cursor: not-allowed; }
+.card-option-emoji { font-size: 1.6rem; }
+.card-option-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.card-option-name { font-weight: 800; font-size: 0.85rem; color: #1a271f; }
+.card-option-power { font-size: 0.75rem; color: #44504a; }
+.card-option-spare { font-weight: 800; color: #c8102e; }
+.card-warning { font-size: 0.8rem; color: #c8102e; margin: 4px 0; }
+.cart-totals-discount, .modal-totals-discount { color: #0b6e3a; font-weight: 700; }
