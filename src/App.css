@@ -73,6 +73,30 @@ body {
   font-size: 1.5rem;
   cursor: pointer;
   line-height: 1;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cart-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #1a271f;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.cart-close-btn:hover {
+  background: #f2efeb;
 }
 
 .cart-badge {

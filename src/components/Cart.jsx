@@ -1,4 +1,4 @@
-export default function Cart({ cart, onRemove, onCheckout }) {
+export default function Cart({ cart, onRemove, onCheckout, onClose }) {
   const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
 
   const tax = subtotal * 0.20;
@@ -6,7 +6,17 @@ export default function Cart({ cart, onRemove, onCheckout }) {
 
   return (
     <aside className="cart">
-      <h2>Your Order</h2>
+      <div className="cart-header">
+        <h2>Your Order</h2>
+        <button
+          type="button"
+          className="cart-close-btn"
+          onClick={onClose}
+          aria-label="Close cart"
+        >
+          ✕
+        </button>
+      </div>
 
       {cart.length === 0 ? (
         <p className="cart-empty">No items yet.</p>
