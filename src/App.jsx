@@ -14,8 +14,10 @@ export default function App() {
     setCart([...cart, { ...dish, quantity: 1 }]);
   }
 
-  function removeFromCart(id) {
-    setCart(cart.filter((item) => item.id === id));
+  // Removes a single cart line by its position, so that removing one of two
+  // identical dishes only removes the line that was clicked.
+  function removeFromCart(lineIndex) {
+    setCart(cart.filter((_, index) => index !== lineIndex));
   }
 
   const cartCount = cart.length;
