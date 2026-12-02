@@ -552,6 +552,7 @@ body {
 }
 
 .card-input {
+  width: 100%;
   padding: 11px 14px;
   border: 1.5px solid #d8d4cf;
   border-radius: 4px;
@@ -573,6 +574,7 @@ body {
 
 .card-row .card-label {
   flex: 1;
+  min-width: 0;
 }
 
 /* Processing */
