@@ -21,7 +21,19 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
   }, [step]);
 
   function handleOverlayClick() {
-    if (step !== "processing") onClose();
+    // Only the summary step can be dismissed by clicking outside: closing during
+    // card entry would discard the typed details, and processing must not be interrupted.
+    if (step === "summary") onClose();
+  }
+
+  function isExpiryValid(expiry) {
+    if (!/^\d{2}\/\d{2}$/.test(expiry)) return false;
+    const month = Number(expiry.slice(0, 2));
+    const year = 2000 + Number(expiry.slice(3));
+    if (month < 1 || month > 12) return false;
+    const now = new Date();
+    // A card is valid through the end of its expiry month.
+    return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
   }
 
   function handleNumberChange(e) {
@@ -39,7 +51,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
   const canPay =
     form.name.trim() &&
     form.number.replace(/\s/g, "").length === 16 &&
-    form.expiry.length === 5 &&
+    isExpiryValid(form.expiry) &&
     form.cvv.length >= 3;
 
   const formattedTime = orderTime.toLocaleString("en-GB", {
