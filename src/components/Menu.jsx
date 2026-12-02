@@ -1,8 +1,7 @@
 const CATEGORIES = ["All", "Starters", "Mains", "Desserts"];
 
 export default function Menu({ dishes, selectedCategory, onCategoryChange, onAddToCart }) {
-  const filteredDishes =
-    selectedCategory === "All" ? dishes : dishes.filter((dish) => dish.category === selectedCategory);
+  const filteredDishes = dishes;
 
   return (
     <section className="menu">

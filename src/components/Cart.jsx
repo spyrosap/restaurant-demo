@@ -1,11 +1,8 @@
-import { BRANDED_BAG_FEE } from "../data";
+export default function Cart({ cart, onRemove, onCheckout }) {
+  const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
 
-export default function Cart({ cart, onRemove, onCheckout, bagType }) {
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  const bagFee = bagType === "branded" ? BRANDED_BAG_FEE : 0;
-  const tax = subtotal * 0.10;
-  const total = subtotal + tax + bagFee;
+  const tax = subtotal * 0.20;
+  const total = subtotal + tax;
 
   return (
     <aside className="cart">
@@ -23,7 +20,7 @@ export default function Cart({ cart, onRemove, onCheckout, bagType }) {
                 <span className="cart-item-qty">x{item.quantity}</span>
               </div>
               <span className="cart-item-price">€{(item.price * item.quantity).toFixed(2)}</span>
-              <button className="remove-btn" onClick={() => onRemove(item.id)}>✕</button>
+              <button className="remove-btn" onClick={() => onRemove()}>✕</button>
             </li>
           ))}
         </ul>
@@ -34,12 +31,6 @@ export default function Cart({ cart, onRemove, onCheckout, bagType }) {
           <span>Subtotal</span>
           <span>€{subtotal.toFixed(2)}</span>
         </div>
-        {bagType === "branded" && (
-          <div className="cart-totals-row">
-            <span>Sac brandé</span>
-            <span>€{bagFee.toFixed(2)}</span>
-          </div>
-        )}
         <div className="cart-totals-row">
           <span>Tax (10%)</span>
           <span>€{tax.toFixed(2)}</span>
