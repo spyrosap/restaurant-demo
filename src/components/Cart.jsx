@@ -5,7 +5,7 @@ export default function Cart({ cart, isOpen, onClose, onRemove, onCheckout }) {
   const total = subtotal + tax;
 
   return (
-    <aside id="cart-panel" className={`cart ${isOpen ? "cart--open" : ""}`} aria-hidden={!isOpen}>
+    <aside id="cart-panel" className={`cart ${isOpen ? "cart--open" : ""}`} aria-hidden={!isOpen} inert={!isOpen}>
       <div className="cart-header">
         <h2>Your Order</h2>
         <button type="button" className="cart-close-btn" aria-label="Close order panel" onClick={onClose}>✕</button>

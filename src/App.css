@@ -261,6 +261,17 @@ body {
   inset: 64px 0 0 0;
   background: rgba(26, 39, 31, 0.3);
   z-index: 15;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.cart-backdrop.cart-backdrop--visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.25s ease;
 }
 
 .cart-header {

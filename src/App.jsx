@@ -61,7 +61,11 @@ export default function App() {
           onAddToCart={addToCart}
         />
       </main>
-      {cartOpen && <div className="cart-backdrop" onClick={() => setCartOpen(false)} />}
+      <div
+        className={`cart-backdrop ${cartOpen ? "cart-backdrop--visible" : ""}`}
+        aria-hidden="true"
+        onClick={() => setCartOpen(false)}
+      />
       <Cart
         cart={cart}
         isOpen={cartOpen}
