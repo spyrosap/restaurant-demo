@@ -630,3 +630,43 @@ body {
   color: #9aaba0;
   margin-bottom: 8px;
 }
+
+/* ─── Mobile ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 0 16px;
+  }
+
+  .app-header h1 {
+    font-size: 1.05rem;
+  }
+
+  .delivery-eta {
+    font-size: 0.7rem;
+    padding: 4px 8px;
+  }
+
+  .delivery-eta .eta-icon {
+    display: none;
+  }
+
+  .app-main {
+    flex-direction: column;
+  }
+
+  .menu {
+    padding: 24px 16px;
+  }
+
+  .cart {
+    width: 100%;
+    position: static;
+    height: auto;
+    border-left: none;
+    border-top: 1px solid #e8e4df;
+  }
+
+  .modal {
+    padding: 24px;
+  }
+}
