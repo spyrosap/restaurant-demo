@@ -11,14 +11,20 @@ export default function App() {
   const [showPayment, setShowPayment] = useState(false);
 
   function addToCart(dish) {
-    setCart([...cart, { ...dish, quantity: 1 }]);
+    setCart((current) =>
+      current.some((item) => item.id === dish.id)
+        ? current.map((item) =>
+            item.id === dish.id ? { ...item, quantity: item.quantity + 1 } : item
+          )
+        : [...current, { ...dish, quantity: 1 }]
+    );
   }
 
   function removeFromCart(id) {
-    setCart(cart.filter((item) => item.id === id));
+    setCart((current) => current.filter((item) => item.id !== id));
   }
 
-  const cartCount = cart.length;
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <div className="app">
@@ -32,8 +38,12 @@ export default function App() {
             Delivery in {deliveryInfo.etaMin}–{deliveryInfo.etaMax} min
           </span>
         </div>
-        <div className="cart-badge-wrapper">
-          <span className="cart-icon">🛒</span>
+        <div
+          className="cart-badge-wrapper"
+          role="img"
+          aria-label={`Cart: ${cartCount} item${cartCount === 1 ? "" : "s"}`}
+        >
+          <span className="cart-icon" aria-hidden="true">🛒</span>
           {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
         </div>
       </header>

@@ -1,7 +1,10 @@
 const CATEGORIES = ["All", "Starters", "Mains", "Desserts"];
 
 export default function Menu({ dishes, selectedCategory, onCategoryChange, onAddToCart }) {
-  const filteredDishes = dishes;
+  const filteredDishes =
+    selectedCategory === "All"
+      ? dishes
+      : dishes.filter((dish) => dish.category === selectedCategory);
 
   return (
     <section className="menu">
@@ -12,6 +15,7 @@ export default function Menu({ dishes, selectedCategory, onCategoryChange, onAdd
           <button
             key={cat}
             className={`filter-btn ${selectedCategory === cat ? "active" : ""}`}
+            aria-pressed={selectedCategory === cat}
             onClick={() => onCategoryChange(cat)}
           >
             {cat}
