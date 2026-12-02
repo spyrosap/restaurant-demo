@@ -1,4 +1,4 @@
-export const TAX_RATE = 0.2; // 20%
+export const TAX_RATE = 0.1; // 10% (TVA restauration / vente à emporter en France)
 
 export const deliveryInfo = {
   etaMin: 25,
