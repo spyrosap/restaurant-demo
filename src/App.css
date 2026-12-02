@@ -566,6 +566,18 @@ body {
   border-color: #00c1b2;
 }
 
+.card-input[aria-invalid="true"] {
+  border-color: #e03030;
+}
+
+.card-error {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #e03030;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .card-row {
   display: flex;
   gap: 12px;
@@ -626,4 +638,52 @@ body {
   font-size: 0.8rem;
   color: #9aaba0;
   margin-bottom: 8px;
+}
+
+/* ─── Small screens ───────────────────────────────────── */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 0 16px;
+  }
+
+  .app-main {
+    flex-direction: column;
+  }
+
+  .menu {
+    padding: 24px 16px;
+    overflow-y: visible;
+  }
+
+  .dish-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cart {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-left: none;
+    border-top: 1px solid #e8e4df;
+    padding: 24px 16px;
+  }
+
+  .modal {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header img {
+    display: none;
+  }
+
+  .delivery-eta {
+    font-size: 0.7rem;
+    padding: 4px 8px;
+  }
+
+  .delivery-eta .eta-icon {
+    display: none;
+  }
 }
