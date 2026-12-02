@@ -3,6 +3,10 @@ import { dishes, deliveryInfo } from "./data";
 import Menu from "./components/Menu";
 import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
+import Album from "./components/Album";
+import Snowfall from "./components/Snowfall";
+import { loadCollection, saveCollection, addCards, removeCard, spareCount, uniqueCount } from "./utils/collection";
+import { mascots } from "./data/mascots";
 import { addToCart as addItem, cartItemCount } from "./utils/cartQuantity";
 import "./App.css";
 
@@ -11,6 +15,23 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [showPayment, setShowPayment] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [collection, setCollection] = useState(loadCollection);
+  const [showAlbum, setShowAlbum] = useState(false);
+
+  const [activeCardId, setActiveCardId] = useState(null);
+
+  // Only a spare copy can be played; the album itself never shrinks.
+  const activeCard = mascots.find((m) => m.id === activeCardId && spareCount(collection, m.id) > 0) ?? null;
+
+  useEffect(() => { saveCollection(collection); }, [collection]);
+
+  function collectCards(cards) {
+    setCollection((current) => addCards(current, cards));
+  }
+
+  function consumeCard(id) {
+    setCollection((current) => removeCard(current, id));
+  }
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -31,6 +52,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <Snowfall />
       <header className="app-header">
         <div style={{display:"flex",alignItems:"center",gap:"12px"}}>
           <img src={`${import.meta.env.BASE_URL}deliveroo-logo.png`} alt="Deliveroo" height="36" />
@@ -41,6 +63,9 @@ export default function App() {
             Delivery in {deliveryInfo.etaMin}–{deliveryInfo.etaMax} min
           </span>
         </div>
+        <button type="button" className="album-btn" onClick={() => setShowAlbum(true)}>
+          🎄 Album {uniqueCount(collection)}/{mascots.length}
+        </button>
         <button
           type="button"
           className="cart-badge-wrapper"
@@ -69,6 +94,9 @@ export default function App() {
       />
       <Cart
         cart={cart}
+        collection={collection}
+        activeCard={activeCard}
+        onSelectCard={setActiveCardId}
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         onRemove={removeFromCart}
@@ -77,10 +105,15 @@ export default function App() {
       {showPayment && (
         <PaymentModal
           cart={cart}
+          collection={collection}
+          activeCard={activeCard}
+          onConsumeCard={consumeCard}
+          onCollect={collectCards}
           onClose={() => setShowPayment(false)}
-          onSuccess={() => { setCart([]); setShowPayment(false); }}
+          onSuccess={() => { setCart([]); setActiveCardId(null); setShowPayment(false); }}
         />
       )}
+      {showAlbum && <Album collection={collection} onClose={() => setShowAlbum(false)} />}
     </div>
   );
 }

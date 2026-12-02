@@ -1,10 +1,9 @@
-import { cartSubtotal } from "../utils/cartQuantity";
+import { TAX_RATE } from "../data";
+import { cartTotals } from "../utils/pricing";
+import CardPicker from "./CardPicker";
 
-export default function Cart({ cart, isOpen, onClose, onRemove, onCheckout }) {
-  const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
-
-  const tax = subtotal * 0.20;
-  const total = subtotal + tax;
+export default function Cart({ cart, collection, activeCard, onSelectCard, isOpen, onClose, onRemove, onCheckout }) {
+  const { subtotal, discount, tax, total, applicable } = cartTotals(cart, activeCard);
 
   return (
     <aside id="cart-panel" className={`cart ${isOpen ? "cart--open" : ""}`} aria-hidden={!isOpen} inert={!isOpen}>
@@ -31,13 +30,24 @@ export default function Cart({ cart, isOpen, onClose, onRemove, onCheckout }) {
         </ul>
       )}
 
+      <CardPicker cart={cart} collection={collection} activeId={activeCard?.id ?? null} onSelect={onSelectCard} />
+      {activeCard && !applicable && (
+        <p className="card-warning">Cette carte ne donne rien sur ce panier pour l'instant.</p>
+      )}
+
       <div className="cart-totals">
         <div className="cart-totals-row">
           <span>Subtotal</span>
           <span>€{subtotal.toFixed(2)}</span>
         </div>
+        {discount > 0 && (
+          <div className="cart-totals-row cart-totals-discount">
+            <span>{activeCard.emoji} {activeCard.name}</span>
+            <span>-€{discount.toFixed(2)}</span>
+          </div>
+        )}
         <div className="cart-totals-row">
-          <span>Tax (10%)</span>
+          <span>Tax ({Math.round(TAX_RATE * 100)}%)</span>
           <span>€{tax.toFixed(2)}</span>
         </div>
         <div className="cart-totals-row total">

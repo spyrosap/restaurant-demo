@@ -1,18 +1,25 @@
-import { useState, useEffect } from "react";
-import { cartSubtotal } from "../utils/cartQuantity";
+import { useState, useEffect, useRef } from "react";
+import { TAX_RATE } from "../data";
+import { cartTotals } from "../utils/pricing";
+import { boosterCardCount, drawCards, eurosToNextTier } from "../utils/booster";
+import BoosterPack from "./BoosterPack";
 
 function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
-export default function PaymentModal({ cart, onClose, onSuccess }) {
-  const subtotal = cartSubtotal(cart);
-  const tax = subtotal * 0.2;
-  const total = subtotal + tax;
+export default function PaymentModal({ cart, collection, activeCard, onConsumeCard, onCollect, onClose, onSuccess }) {
+  // Frozen at open: the card is spent on payment, which must not change the receipt.
+  const [appliedCard] = useState(() => (activeCard && cartTotals(cart, activeCard).applicable ? activeCard : null));
+  const [{ subtotal, discount, tax, total }] = useState(() => cartTotals(cart, appliedCard));
+  const consumedRef = useRef(false);
 
   const [step, setStep] = useState("summary");
   const [orderNumber] = useState(generateOrderNumber);
   const [orderTime] = useState(() => new Date());
+  const [drawn, setDrawn] = useState(null);
+  const [packDone, setPackDone] = useState(false);
+  const boosterCount = boosterCardCount(total);
   const [form, setForm] = useState({ name: "", number: "", expiry: "", cvv: "" });
 
   useEffect(() => {
@@ -20,6 +27,12 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
     const timer = setTimeout(() => setStep("success"), 2000);
     return () => clearTimeout(timer);
   }, [step]);
+
+  useEffect(() => {
+    if (step !== "success" || !appliedCard || consumedRef.current) return;
+    consumedRef.current = true;
+    onConsumeCard(appliedCard.id);
+  }, [step, appliedCard, onConsumeCard]);
 
   function handleOverlayClick() {
     if (step !== "processing") onClose();
@@ -35,6 +48,19 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
     const raw = e.target.value.replace(/\D/g, "").slice(0, 4);
     const formatted = raw.length > 2 ? raw.slice(0, 2) + "/" + raw.slice(2) : raw;
     setForm((f) => ({ ...f, expiry: formatted }));
+  }
+
+  function openBooster() {
+    if (drawn) return;
+    const cards = drawCards(boosterCount);
+    const seen = new Set();
+    const flagged = cards.map((mascot) => {
+      const isNew = !collection[mascot.id] && !seen.has(mascot.id);
+      seen.add(mascot.id);
+      return { mascot, isNew };
+    });
+    onCollect(cards);
+    setDrawn(flagged);
   }
 
   const canPay =
@@ -72,8 +98,13 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
               <div className="modal-totals-row">
                 <span>Subtotal</span><span>€{subtotal.toFixed(2)}</span>
               </div>
+              {discount > 0 && (
+                <div className="modal-totals-row modal-totals-discount">
+                  <span>{appliedCard.emoji} {appliedCard.name}</span><span>-€{discount.toFixed(2)}</span>
+                </div>
+              )}
               <div className="modal-totals-row">
-                <span>Tax (20%)</span><span>€{tax.toFixed(2)}</span>
+                <span>Tax ({Math.round(TAX_RATE * 100)}%)</span><span>€{tax.toFixed(2)}</span>
               </div>
               <div className="modal-totals-row modal-totals-total">
                 <span>Total</span><span>€{total.toFixed(2)}</span>
@@ -160,7 +191,13 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
           </div>
         )}
 
-        {step === "success" && (
+        {step === "success" && drawn && !packDone && (
+          <div className="modal-step modal-step-centered">
+            <BoosterPack cards={drawn} onDone={() => setPackDone(true)} />
+          </div>
+        )}
+
+        {step === "success" && (!drawn || packDone) && (
           <div className="modal-step modal-step-centered">
             <div className="success-icon">✓</div>
             <h2 className="success-title">Payment Successful!</h2>
@@ -180,6 +217,16 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
                 <span>Total paid</span><span>€{total.toFixed(2)}</span>
               </div>
             </div>
+            {boosterCount > 0 && !drawn && (
+              <button className="modal-btn-primary modal-btn-full booster-open-btn" onClick={openBooster}>
+                🎁 Ouvrir mon booster de Noël ({boosterCount} cartes)
+              </button>
+            )}
+            {boosterCount === 0 && (
+              <p className="booster-teaser">
+                Encore €{eurosToNextTier(total).toFixed(2)} de commande pour gagner un booster de Noël !
+              </p>
+            )}
             <button className="modal-btn-primary modal-btn-full" onClick={onSuccess}>
               Start New Order
             </button>
