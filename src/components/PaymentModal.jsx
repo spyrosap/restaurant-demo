@@ -22,7 +22,8 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
   }, [step]);
 
   function handleOverlayClick() {
-    if (step !== "processing") onClose();
+    if (step === "success") onSuccess();
+    else if (step !== "processing") onClose();
   }
 
   function handleNumberChange(e) {
