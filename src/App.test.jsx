@@ -31,3 +31,32 @@ describe("Suppression d'un article du panier", () => {
     expect(screen.getByText("No items yet.")).toBeTruthy();
   });
 });
+
+describe("Ajout d'un même plat plusieurs fois", () => {
+  it("incrémente la quantité au lieu de créer une nouvelle ligne", () => {
+    render(<App />);
+    addDish("Bruschetta");
+    addDish("Bruschetta");
+
+    const items = document.querySelectorAll(".cart .cart-item");
+    expect(items).toHaveLength(1);
+    expect(within(items[0]).getByText("x2")).toBeTruthy();
+    expect(within(items[0]).getByText("€13.00")).toBeTruthy();
+  });
+
+  it("garde un sous-total correct avec des doublons", () => {
+    render(<App />);
+    addDish("Bruschetta");
+    addDish("Bruschetta");
+    const subtotal = screen.getByText("Subtotal").nextElementSibling.textContent;
+    expect(subtotal).toBe("€13.00");
+  });
+
+  it("le badge du panier compte les unités", () => {
+    render(<App />);
+    addDish("Bruschetta");
+    addDish("Bruschetta");
+    addDish("Tiramisu");
+    expect(document.querySelector(".cart-badge").textContent).toBe("3");
+  });
+});
