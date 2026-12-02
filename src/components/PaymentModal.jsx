@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { isValidCardNumber, isValidExpiry } from "../cardValidation";
 
 function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
@@ -36,10 +37,17 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
     setForm((f) => ({ ...f, expiry: formatted }));
   }
 
+  const numberComplete = form.number.replace(/\s/g, "").length === 16;
+  const expiryComplete = form.expiry.length === 5;
+  const numberValid = isValidCardNumber(form.number);
+  const expiryValid = isValidExpiry(form.expiry);
+  const numberError = numberComplete && !numberValid ? "Invalid card number" : "";
+  const expiryError = expiryComplete && !expiryValid ? "Invalid or expired date" : "";
+
   const canPay =
     form.name.trim() &&
-    form.number.replace(/\s/g, "").length === 16 &&
-    form.expiry.length === 5 &&
+    numberValid &&
+    expiryValid &&
     form.cvv.length >= 3;
 
   const formattedTime = orderTime.toLocaleString("en-GB", {
@@ -111,6 +119,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
                   value={form.number}
                   onChange={handleNumberChange}
                 />
+                {numberError && <span className="card-error">{numberError}</span>}
               </label>
               <div className="card-row">
                 <label className="card-label">
@@ -123,6 +132,7 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
                     value={form.expiry}
                     onChange={handleExpiryChange}
                   />
+                  {expiryError && <span className="card-error">{expiryError}</span>}
                 </label>
                 <label className="card-label">
                   CVV
