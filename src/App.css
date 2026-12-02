@@ -566,6 +566,14 @@ body {
   border-color: #00c1b2;
 }
 
+.card-error {
+  color: #d6361f;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .card-row {
   display: flex;
   gap: 12px;
