@@ -421,6 +421,7 @@ body {
 
 .modal-item-list--receipt {
   width: 100%;
+  text-align: left;
 }
 
 .modal-item-row {
