@@ -670,3 +670,20 @@ body {
     padding: 24px;
   }
 }
+
+/* ─── Card form validation ────────────────────────────── */
+.card-input--invalid {
+  border-color: #d93a3a;
+}
+
+.card-input--invalid:focus {
+  border-color: #d93a3a;
+}
+
+.card-error {
+  color: #d93a3a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}

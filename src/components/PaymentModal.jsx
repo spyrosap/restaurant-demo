@@ -5,14 +5,31 @@ function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
-function isExpiryValid(expiry) {
-  if (!/^\d{2}\/\d{2}$/.test(expiry)) return false;
-  const month = Number(expiry.slice(0, 2));
-  const year = 2000 + Number(expiry.slice(3));
-  if (month < 1 || month > 12) return false;
-  const now = new Date();
-  // A card is valid through the last day of its expiry month.
-  return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
+// Returns an error message, or "" when the expiry is valid (or still being typed).
+// `touched` also flags an incomplete value once the user has left the field.
+function getExpiryError(expiry, touched) {
+  const digits = expiry.replace(/\D/g, "");
+  if (digits.length >= 2) {
+    const month = Number(digits.slice(0, 2));
+    if (month < 1 || month > 12) return "Invalid month";
+  }
+  if (expiry.length === 5) {
+    const month = Number(expiry.slice(0, 2));
+    const year = 2000 + Number(expiry.slice(3));
+    const now = new Date();
+    // A card is valid through the last day of its expiry month.
+    const valid = year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
+    return valid ? "" : "Card expired";
+  }
+  return touched ? "Enter a valid date (MM/YY)" : "";
+}
+
+function FieldError({ message }) {
+  return message ? (
+    <span className="card-error" role="alert">
+      {message}
+    </span>
+  ) : null;
 }
 
 export default function PaymentModal({ cart, onClose, onSuccess }) {
@@ -48,10 +65,22 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
     setForm((f) => ({ ...f, expiry: formatted }));
   }
 
+  const [touched, setTouched] = useState({});
+  const touch = (field) => setTouched((t) => ({ ...t, [field]: true }));
+
+  const errors = {
+    name: touched.name && !form.name.trim() ? "Name is required" : "",
+    number:
+      touched.number && form.number.replace(/\s/g, "").length !== 16 ? "Card number must be 16 digits" : "",
+    expiry: getExpiryError(form.expiry, touched.expiry),
+    cvv: touched.cvv && form.cvv.length < 3 ? "CVV must be 3 or 4 digits" : "",
+  };
+
   const canPay =
     form.name.trim() &&
     form.number.replace(/\s/g, "").length === 16 &&
-    isExpiryValid(form.expiry) &&
+    form.expiry.length === 5 &&
+    !getExpiryError(form.expiry, false) &&
     form.cvv.length >= 3;
 
   const formattedTime = orderTime.toLocaleString("en-GB", {
@@ -106,47 +135,59 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
               <label className="card-label">
                 Name on card
                 <input
-                  className="card-input"
+                  className={`card-input${errors.name ? " card-input--invalid" : ""}`}
                   type="text"
                   placeholder="Jane Smith"
+                  aria-invalid={!!errors.name}
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  onBlur={() => touch("name")}
                 />
+                <FieldError message={errors.name} />
               </label>
               <label className="card-label">
                 Card number
                 <input
-                  className="card-input"
+                  className={`card-input${errors.number ? " card-input--invalid" : ""}`}
                   type="text"
                   inputMode="numeric"
                   placeholder="1234 5678 9012 3456"
+                  aria-invalid={!!errors.number}
                   value={form.number}
                   onChange={handleNumberChange}
+                  onBlur={() => touch("number")}
                 />
+                <FieldError message={errors.number} />
               </label>
               <div className="card-row">
                 <label className="card-label">
                   Expiry
                   <input
-                    className="card-input"
+                    className={`card-input${errors.expiry ? " card-input--invalid" : ""}`}
                     type="text"
                     inputMode="numeric"
                     placeholder="MM/YY"
+                    aria-invalid={!!errors.expiry}
                     value={form.expiry}
                     onChange={handleExpiryChange}
+                    onBlur={() => touch("expiry")}
                   />
+                  <FieldError message={errors.expiry} />
                 </label>
                 <label className="card-label">
                   CVV
                   <input
-                    className="card-input"
+                    className={`card-input${errors.cvv ? " card-input--invalid" : ""}`}
                     type="text"
                     inputMode="numeric"
                     placeholder="123"
                     maxLength={4}
+                    aria-invalid={!!errors.cvv}
                     value={form.cvv}
                     onChange={(e) => setForm((f) => ({ ...f, cvv: e.target.value.replace(/\D/g, "").slice(0, 4) }))}
+                    onBlur={() => touch("cvv")}
                   />
+                  <FieldError message={errors.cvv} />
                 </label>
               </div>
             </div>

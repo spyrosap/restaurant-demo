@@ -65,3 +65,77 @@ describe("Validation de la date d'expiration", () => {
     expect(payButton().disabled).toBe(false);
   });
 });
+
+describe("Messages d'erreur du formulaire de carte", () => {
+  function openCard() {
+    render(<PaymentModal cart={cart} onClose={() => {}} onSuccess={() => {}} />);
+    fireEvent.click(screen.getByText("Proceed to Payment"));
+  }
+  const type = (placeholder, value) =>
+    fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value } });
+
+  it("n'affiche aucune erreur sur un formulaire vierge", () => {
+    openCard();
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+  });
+
+  it("signale un mois invalide dès la saisie", () => {
+    openCard();
+    type("MM/YY", "13");
+    expect(screen.getByRole("alert").textContent).toBe("Invalid month");
+    expect(screen.getByPlaceholderText("MM/YY").getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("signale une carte expirée dès que la date est complète", () => {
+    openCard();
+    type("MM/YY", "0120");
+    expect(screen.getByRole("alert").textContent).toBe("Card expired");
+  });
+
+  it("n'affiche pas d'erreur pendant la saisie d'une date encore incomplète mais plausible", () => {
+    openCard();
+    type("MM/YY", "1");
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+  });
+
+  it("n'affiche pas d'erreur pour une date valide", () => {
+    openCard();
+    type("MM/YY", "1299");
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+  });
+
+  it("demande une date complète quand on quitte le champ trop tôt", () => {
+    openCard();
+    type("MM/YY", "12");
+    fireEvent.blur(screen.getByPlaceholderText("MM/YY"));
+    expect(screen.getByRole("alert").textContent).toBe("Enter a valid date (MM/YY)");
+  });
+
+  it("signale un numéro de carte incomplet quand on quitte le champ", () => {
+    openCard();
+    type("1234 5678 9012 3456", "1234");
+    fireEvent.blur(screen.getByPlaceholderText("1234 5678 9012 3456"));
+    expect(screen.getByRole("alert").textContent).toBe("Card number must be 16 digits");
+  });
+
+  it("signale un CVV trop court quand on quitte le champ", () => {
+    openCard();
+    type("123", "12");
+    fireEvent.blur(screen.getByPlaceholderText("123"));
+    expect(screen.getByRole("alert").textContent).toBe("CVV must be 3 or 4 digits");
+  });
+
+  it("signale un nom vide quand on quitte le champ", () => {
+    openCard();
+    fireEvent.blur(screen.getByPlaceholderText("Jane Smith"));
+    expect(screen.getByRole("alert").textContent).toBe("Name is required");
+  });
+
+  it("fait disparaître l'erreur une fois corrigée", () => {
+    openCard();
+    type("MM/YY", "13");
+    expect(screen.getByRole("alert")).toBeTruthy();
+    type("MM/YY", "12");
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
+  });
+});
