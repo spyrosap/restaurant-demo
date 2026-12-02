@@ -11,14 +11,20 @@ export default function App() {
   const [showPayment, setShowPayment] = useState(false);
 
   function addToCart(dish) {
-    setCart([...cart, { ...dish, quantity: 1 }]);
+    setCart((current) => {
+      const existing = current.find((item) => item.id === dish.id);
+      if (!existing) return [...current, { ...dish, quantity: 1 }];
+      return current.map((item) =>
+        item.id === dish.id ? { ...item, quantity: item.quantity + 1 } : item
+      );
+    });
   }
 
   function removeFromCart(index) {
     setCart(cart.filter((_, i) => i !== index));
   }
 
-  const cartCount = cart.length;
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <div className="app">
