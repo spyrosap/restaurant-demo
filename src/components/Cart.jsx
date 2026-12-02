@@ -1,7 +1,7 @@
 import { TAX_RATE } from "../constants";
 
 export default function Cart({ cart, onRemove, onCheckout }) {
-  const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const tax = subtotal * TAX_RATE;
   const total = subtotal + tax;
