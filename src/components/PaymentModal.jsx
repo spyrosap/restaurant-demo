@@ -35,7 +35,10 @@ export default function PaymentModal({ cart, collection, activeCard, onConsumeCa
   }, [step, appliedCard, onConsumeCard]);
 
   function handleOverlayClick() {
-    if (step !== "processing") onClose();
+    if (step === "processing") return;
+    // Once paid, any way of leaving the modal must also empty the cart.
+    if (step === "success") onSuccess();
+    else onClose();
   }
 
   function handleNumberChange(e) {
